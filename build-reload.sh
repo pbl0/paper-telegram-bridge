@@ -27,3 +27,5 @@ if ! mv -f "$JAR_FILE" "$PLUGINS_DIR"; then
 fi
 
 podman exec --user 1000 mcserver-paper mc-send-to-console plugman reload PaperTelegramBridge;
+# Installed versions
+ls "$PLUGINS_DIR" | grep paper-telegram-bridge

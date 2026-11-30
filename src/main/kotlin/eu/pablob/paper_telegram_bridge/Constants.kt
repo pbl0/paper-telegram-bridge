@@ -34,4 +34,8 @@ object Constants {
         const val CHAT_ID_DESC = "Get current chat id"
         const val WHITELIST_DESC = "Toggle whitelist status or list whitelisted players"
     }
+
+    object UpdateChecker {
+        const val UPDATE_CHECK_URL = "https://api.github.com/repos/pbl0/paper-telegram-bridge/releases/latest"
+    }
 }

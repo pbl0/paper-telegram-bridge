@@ -40,6 +40,7 @@ class EventHandler(
 
     @EventHandler
     fun onPlayerJoin(event: PlayerJoinEvent) {
+        plugin.updateChecker?.notifyOperatorAboutOutdatedPlugin(event.player)
         if (!config.logJoinLeave) return
         val player = event.player
         val hasPermission = player.hasPermission("tg-bridge.silentjoinleave")

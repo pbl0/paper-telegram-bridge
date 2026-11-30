@@ -4,6 +4,7 @@ import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.TextReplacementConfig
 import net.kyori.adventure.text.event.ClickEvent
 import org.bstats.bukkit.Metrics
+import org.bukkit.configuration.file.YamlConfiguration
 import org.bukkit.event.HandlerList
 import java.lang.Exception
 import eu.pablob.paper_telegram_bridge.Constants as C
@@ -12,6 +13,7 @@ class Plugin : AsyncJavaPlugin() {
     private var tgBot: TgBot? = null
     private var eventHandler: EventHandler? = null
     private var config: Configuration? = null
+    var updateChecker: UpdateChecker? = null
 
     override fun onLoad() {
         // Set Java AWT to headless mode. This property applies JVM-wide.
@@ -29,6 +31,11 @@ class Plugin : AsyncJavaPlugin() {
                 Metrics(this, BSTATS_PLUGIN_ID)
             }
             launch { initializeWithConfig(loadedConfig) }
+            val currentVersion = getResource("plugin.yml")?.bufferedReader()?.use {
+                YamlConfiguration.loadConfiguration(it).getString("version")
+            } ?: error("Plugin version is missing from plugin.yml")
+            updateChecker = UpdateChecker(logger)
+            launch { updateChecker?.logMessagePluginOutdated(currentVersion) }
         } catch (e: Exception) {
             // Configuration file is missing or incomplete
             logger.warning(e.message)

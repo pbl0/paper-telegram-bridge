@@ -5,6 +5,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.consumeEach
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -127,6 +129,9 @@ class TgBot(
             try {
                 handleUpdate(it)
             } catch (e: Exception) {
+                if (e is CancellationException) {
+                    currentCoroutineContext().ensureActive()
+                }
                 e.printStackTrace()
             }
         }
@@ -307,8 +312,34 @@ class TgBot(
                             ": ${errorBody ?: e.message()}"
                 )
             } catch (e: Exception) {
+                if (e is CancellationException) {
+                    currentCoroutineContext().ensureActive()
+                }
                 e.printStackTrace()
             }
+        }
+    }
+
+    suspend fun sendXrayAlertToTelegram(text: String){
+        config.xrayChats.forEach { chatId ->
+            try {
+                api.sendMessage(
+                    chatId,
+                    text,
+                )
+            } catch (e: HttpException) {
+                val errorBody = e.response()?.errorBody()?.string()
+                plugin.logger.warning(
+                    "Telegram sendMessage failed for chat $chatId" +
+                            ": ${errorBody ?: e.message()}"
+                )
+            } catch (e: Exception) {
+                if (e is CancellationException) {
+                    currentCoroutineContext().ensureActive()
+                }
+                e.printStackTrace()
+            }
+
         }
     }
 

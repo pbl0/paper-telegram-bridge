@@ -6,6 +6,7 @@ import org.bukkit.block.ShulkerBox
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
+import org.bukkit.event.block.BlockBreakEvent
 import org.bukkit.event.entity.PlayerDeathEvent
 import org.bukkit.event.player.*
 import org.bukkit.inventory.Inventory
@@ -100,6 +101,10 @@ class EventHandler(
         tgBot.sendMessageToTelegram(text, username)
     }
 
+    private fun sendXrayAlert(message: String) = plugin.launch {
+        tgBot.sendXrayAlertToTelegram(message)
+    }
+
 
     @EventHandler
     fun onPlayerAdvancementDone(event: PlayerAdvancementDoneEvent) {
@@ -136,6 +141,23 @@ class EventHandler(
             }
         }
     }
+
+    @EventHandler
+    fun onBlockBreakEvent(event: BlockBreakEvent) {
+        if (!config.xrayAlertsEnabled) return
+        val player = event.player
+        val blockType = event.block.type.name.lowercase()
+        if (blockType in config.xrayAlertsBlocks) {
+            val count = event.block.drops.size
+
+            val message = config.xrayMessage
+                .replace("%username%", player.name.fullEscape())
+                .replace("%count%", count.toString())
+                .replace("%item%", blockType.replace("_", " "))
+            sendXrayAlert(message)
+        }
+
+     }
 
 
     private fun getLogInventory(message: String, player: Player) {

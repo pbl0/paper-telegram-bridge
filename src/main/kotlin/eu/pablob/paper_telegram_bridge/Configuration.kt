@@ -37,6 +37,12 @@ class Configuration(plugin: Plugin) : YamlConfiguration() {
     val mediaMessageVideoNoteString: String
     val waypointMessageString: String
 
+    // Xray alerts
+    val xrayAlertsEnabled: Boolean
+    val xrayMessage: String
+    val xrayAlertsBlocks: Set<String>
+    val xrayChats: List<Long>
+
 
     // Telegram bot stuff
     val botToken: String
@@ -44,8 +50,6 @@ class Configuration(plugin: Plugin) : YamlConfiguration() {
     val allowedTopics: List<Long>
     val admins:  List<Long>
     val logFromTGtoMC: Boolean
-    private val allowWebhook: Boolean
-    private val webhookConfig: Map<String, Any>?
     val pollTimeout: Int
     val apiOrigin: String
     val debugHttp: Boolean
@@ -140,9 +144,6 @@ class Configuration(plugin: Plugin) : YamlConfiguration() {
         allowedTopics = getLongList("topics")
 
         botToken = getString("botToken") ?: throw Exception(C.WARN.NO_TOKEN)
-        allowWebhook = getBoolean("useWebhook", false)
-        @Suppress("unchecked_cast")
-        webhookConfig = get("webhookConfig") as Map<String, Any>?
         pollTimeout = getInt("pollTimeout", 30)
 
         logJoinLeave = getBoolean("logJoinLeave", false)
@@ -192,5 +193,10 @@ class Configuration(plugin: Plugin) : YamlConfiguration() {
         escapeEmojis = getBoolean("escapeEmojis", true)
         admins = getLongList("admins")
         metrics = getBoolean("metrics", true)
+        xrayAlertsEnabled = getBoolean("xrayAlerts.enable", true)
+        xrayMessage = getString("xrayAlerts.xrayMessage", "<i>%username%</i> found %count% %item%!")!!
+        xrayAlertsBlocks = getStringList("xrayAlerts.blocks").takeIf { it.isNotEmpty() }?.toSet()
+            ?: setOf("ancient_debris", "deepslate_diamond_ore", "deepslate_emerald_ore", "deepslate_gold_ore", "diamond_ore", "emerald_ore", "gold_ore")
+        xrayChats = getLongList("xrayAlerts.chats")
     }
 }

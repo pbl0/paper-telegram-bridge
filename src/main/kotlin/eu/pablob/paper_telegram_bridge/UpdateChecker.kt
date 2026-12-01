@@ -41,7 +41,7 @@ class UpdateChecker(private val logger: Logger) {
                         "A new version of §b§lPaperTelegramBridge§f§r is available: §l$latestVersion.§r " +
                             "Currently using version §l$currentVersion§r, please update to the latest version."
                     outdatedMessage = message
-                    logger.warning(message)
+                    logger.warning(message.escapeColorCodes())
                 }
             }
         } catch (e: IOException) {

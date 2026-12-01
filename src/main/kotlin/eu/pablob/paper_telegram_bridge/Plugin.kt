@@ -34,8 +34,10 @@ class Plugin : AsyncJavaPlugin() {
             val currentVersion = getResource("plugin.yml")?.bufferedReader()?.use {
                 YamlConfiguration.loadConfiguration(it).getString("version")
             } ?: error("Plugin version is missing from plugin.yml")
-            updateChecker = UpdateChecker(logger)
-            launch { updateChecker?.logMessagePluginOutdated(currentVersion) }
+            if (loadedConfig.checkUpdates){
+                updateChecker = UpdateChecker(logger)
+                launch { updateChecker?.logMessagePluginOutdated(currentVersion) }
+            }
         } catch (e: Exception) {
             // Configuration file is missing or incomplete
             logger.warning(e.message)

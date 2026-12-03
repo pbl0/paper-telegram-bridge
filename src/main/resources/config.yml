@@ -51,3 +51,4 @@ xrayAlerts:
     - gold_ore
   chats: []
 metrics: true
+checkUpdates: true

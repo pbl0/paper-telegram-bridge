@@ -58,6 +58,7 @@ class Configuration(plugin: Plugin) : YamlConfiguration() {
     var commands: BotCommands
 
     val metrics: Boolean
+    val checkUpdates: Boolean
 
     init {
         val cfgFile = File(plugin.dataFolder, C.CONFIG_FILENAME)
@@ -193,6 +194,7 @@ class Configuration(plugin: Plugin) : YamlConfiguration() {
         escapeEmojis = getBoolean("escapeEmojis", true)
         admins = getLongList("admins")
         metrics = getBoolean("metrics", true)
+        checkUpdates = getBoolean("checkUpdates", true)
         xrayAlertsEnabled = getBoolean("xrayAlerts.enable", true)
         xrayMessage = getString("xrayAlerts.xrayMessage", "<i>%username%</i> found %count% %item%!")!!
         xrayAlertsBlocks = getStringList("xrayAlerts.blocks").takeIf { it.isNotEmpty() }?.toSet()
